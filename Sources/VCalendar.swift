@@ -226,3 +226,49 @@ extension VCalendar {
     }
 }
 #endif
+
+#if DEBUG
+import SwiftUI
+
+struct CalendarVCRepresentable: UIViewControllerRepresentable {
+    @Binding var monthPresent: Bool
+    
+    func makeUIViewController(context: Context) -> some UIViewController {
+        let manager = DefaultVCCalendarManager()
+        let viewmodel = DefaultVCViewModel(calendarManager: manager)
+        try? viewmodel.initialize()
+        return VCalendar(viewModel: viewmodel)
+    }
+    
+    func updateUIViewController(_ uiViewController: UIViewControllerType, context: Context) {
+        guard let vc = uiViewController as? VCalendar else { return }
+        if monthPresent {
+            vc.presentMonthSelectionVC {
+                monthPresent = false
+            }
+        }
+    }
+}
+
+struct CalendarView: View {
+    @State var monthPresent: Bool = false
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            CalendarVCRepresentable(monthPresent: $monthPresent)
+    
+            Button("", systemImage: "calendar") {
+                if !monthPresent {
+                    monthPresent = true
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+struct CalendarView_Preview: PreviewProvider {
+    static var previews: some View {
+        CalendarView()
+    }
+}
+#endif
