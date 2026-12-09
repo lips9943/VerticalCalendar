@@ -156,11 +156,13 @@ extension VCalendar: VCMonthSelectionViewControllerDelegate {
         cellType: VCMonthSelectionCell.Type = VCMonthSelectionCell.self,
         completion: (() -> Void)? = nil
     ) {
-        let visibleIndexes = self.collectionView.indexPathsForVisibleItems
-        guard !visibleIndexes.isEmpty else { return }
-        let index: Int = visibleIndexes.count / 2
-        let visibleIndexPath = visibleIndexes[index]
-        let monthDate = viewModel.calendars[visibleIndexPath.section].month.date
+        let center = CGPoint(
+            x: self.collectionView.bounds.midX,
+            y: self.collectionView.bounds.midY
+        )
+        
+        guard let indexPath = self.collectionView.indexPathForItem(at: center) else { return }
+        let monthDate = viewModel.calendars[indexPath.section].month.date
         let vc = VCMonthSelectionViewController(viewModel: viewModel, nearDate: monthDate)
         vc.delegate = self
         vc.collectionView.register(cellType, forCellWithReuseIdentifier: cellType.identifier)
