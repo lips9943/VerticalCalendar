@@ -36,3 +36,15 @@ public extension VCMonth {
         lhs.calendar.isDate(lhs.date, equalTo: rhs.date, toGranularity: .month)
     }
 }
+
+open class DefaultVCMonth: VCMonth {
+    public var calendar: Calendar
+    public var locale: Locale
+    public var date: Date
+    
+    public init(calendar: Calendar, locale: Locale, date: Date) {
+        self.calendar = calendar
+        self.locale = locale
+        self.date = date
+    }
+}

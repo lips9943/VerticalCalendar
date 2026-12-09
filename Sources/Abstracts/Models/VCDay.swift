@@ -40,3 +40,16 @@ public extension VCDay {
     }
 }
 
+open class DefaultVCDay: VCDay {
+    public var calendar: Calendar
+    public var locale: Locale
+    public var date: Date
+    public var isPrevMonthDay: Bool
+    
+    public init(calendar: Calendar, locale: Locale, date: Date, isPrevMonthDay: Bool) {
+        self.calendar = calendar
+        self.locale = locale
+        self.date = date
+        self.isPrevMonthDay = isPrevMonthDay
+    }
+}
