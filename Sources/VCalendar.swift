@@ -152,7 +152,10 @@ extension VCalendar: VCMonthSelectionViewControllerDelegate {
     }
     
     @MainActor
-    public func presentMonthSelectionVC(cellType: VCMonthSelectionCell.Type = VCMonthSelectionCell.self) {
+    public func presentMonthSelectionVC(
+        cellType: VCMonthSelectionCell.Type = VCMonthSelectionCell.self,
+        completion: (() -> Void)? = nil
+    ) {
         let visibleIndexes = self.collectionView.indexPathsForVisibleItems
         guard !visibleIndexes.isEmpty else { return }
         let index: Int = visibleIndexes.count / 2
@@ -165,7 +168,7 @@ extension VCalendar: VCMonthSelectionViewControllerDelegate {
         nvc.hero.isEnabled = true
         nvc.hero.modalAnimationType = .fade
         nvc.modalPresentationStyle = .overFullScreen
-        self.present(nvc, animated: true)
+        self.present(nvc, animated: true, completion: completion)
     }
 }
 
