@@ -38,3 +38,13 @@ public extension Array<VCCalendar> {
         return index
     }
 }
+
+open class DefaultVCCalendar: VCCalendar {
+    public var month: DefaultVCMonth
+    public var days: [DefaultVCDay]
+    
+    public init(month: DefaultVCMonth, days: [DefaultVCDay]) {
+        self.month = month
+        self.days = days
+    }
+}

@@ -152,7 +152,10 @@ extension VCalendar: VCMonthSelectionViewControllerDelegate {
     }
     
     @MainActor
-    public func presentMonthSelectionVC(cellType: VCMonthSelectionCell.Type = VCMonthSelectionCell.self) {
+    public func presentMonthSelectionVC(
+        cellType: VCMonthSelectionCell.Type = VCMonthSelectionCell.self,
+        completion: (() -> Void)? = nil
+    ) {
         let visibleIndexes = self.collectionView.indexPathsForVisibleItems
         guard !visibleIndexes.isEmpty else { return }
         let index: Int = visibleIndexes.count / 2
@@ -165,7 +168,7 @@ extension VCalendar: VCMonthSelectionViewControllerDelegate {
         nvc.hero.isEnabled = true
         nvc.hero.modalAnimationType = .fade
         nvc.modalPresentationStyle = .overFullScreen
-        self.present(nvc, animated: true)
+        self.present(nvc, animated: true, completion: completion)
     }
 }
 
@@ -220,6 +223,52 @@ extension VCalendar {
             try? await Task.sleep(for: .seconds(2))
             isResetScroll = false
         }
+    }
+}
+#endif
+
+#if DEBUG
+import SwiftUI
+
+struct CalendarVCRepresentable: UIViewControllerRepresentable {
+    @Binding var monthPresent: Bool
+    
+    func makeUIViewController(context: Context) -> some UIViewController {
+        let manager = DefaultVCCalendarManager()
+        let viewmodel = DefaultVCViewModel(calendarManager: manager)
+        try? viewmodel.initialize()
+        return VCalendar(viewModel: viewmodel)
+    }
+    
+    func updateUIViewController(_ uiViewController: UIViewControllerType, context: Context) {
+        guard let vc = uiViewController as? VCalendar else { return }
+        if monthPresent {
+            vc.presentMonthSelectionVC {
+                monthPresent = false
+            }
+        }
+    }
+}
+
+struct CalendarView: View {
+    @State var monthPresent: Bool = false
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            CalendarVCRepresentable(monthPresent: $monthPresent)
+    
+            Button("", systemImage: "calendar") {
+                if !monthPresent {
+                    monthPresent = true
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+struct CalendarView_Preview: PreviewProvider {
+    static var previews: some View {
+        CalendarView()
     }
 }
 #endif
