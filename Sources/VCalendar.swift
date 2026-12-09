@@ -5,7 +5,7 @@
 //  Created by 고혁준 on 8/18/25.
 //
 import UIKit
-import Hero
+internal import Hero
 
 #if os(iOS)
 open class VCalendar: UICollectionViewController {
@@ -164,8 +164,7 @@ extension VCalendar: VCMonthSelectionViewControllerDelegate {
         let nvc = UINavigationController(rootViewController: vc)
         nvc.hero.isEnabled = true
         nvc.hero.modalAnimationType = .fade
-        nvc.modalPresentationStyle = .fullScreen
-        
+        nvc.modalPresentationStyle = .overFullScreen
         self.present(nvc, animated: true)
     }
 }
@@ -218,7 +217,7 @@ extension VCalendar {
         Task {
             self.setScrollAtToday()
             yearview.update(with: date)
-            try await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(2))
             isResetScroll = false
         }
     }

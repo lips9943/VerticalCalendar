@@ -5,6 +5,7 @@
 //  Created by 고혁준 on 6/19/26.
 //
 import UIKit
+internal import Hero
 
 protocol VCMonthSelectionViewControllerDelegate {
     func getIndexOfMonth(date: Date, viewModelIndex index: Int)
@@ -59,7 +60,6 @@ public class VCMonthSelectionViewController: UICollectionViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         collectionView.backgroundColor = .systemBackground
-        hero.isEnabled = true
         self.collectionView.register(VCMonthSelectionYearReusableView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: VCMonthSelectionYearReusableView.reuseId)
         self.navigationItem.leftBarButtonItem = .init(barButtonSystemItem: .close, target: self, action: #selector(close))
     }
@@ -98,9 +98,8 @@ extension VCMonthSelectionViewController {
         
         cell.configure(date: month, calendar: viewModel.calendars[calendarIndex])
         
-        
-        
         if nearDate == month {
+            cell.hero.isEnabled = true
             cell.hero.id = "calendar"
             heroIndexPath = indexPath
         }
