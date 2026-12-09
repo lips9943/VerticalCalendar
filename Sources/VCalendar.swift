@@ -166,11 +166,10 @@ extension VCalendar: VCMonthSelectionViewControllerDelegate {
         let vc = VCMonthSelectionViewController(viewModel: viewModel, nearDate: monthDate)
         vc.delegate = self
         vc.collectionView.register(cellType, forCellWithReuseIdentifier: cellType.identifier)
-        let nvc = UINavigationController(rootViewController: vc)
-        nvc.hero.isEnabled = true
-        nvc.hero.modalAnimationType = .fade
-        nvc.modalPresentationStyle = .overFullScreen
-        self.present(nvc, animated: true, completion: completion)
+        vc.hero.isEnabled = true
+        vc.hero.modalAnimationType = .fade
+        vc.modalPresentationStyle = .overCurrentContext
+        self.present(vc, animated: true, completion: completion)
     }
 }
 
