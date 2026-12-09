@@ -43,3 +43,46 @@ public extension VCCalendarManager {
     }
 }
 
+open class DefaultVCCalendarManager: VCCalendarManager {
+    public typealias MainCalendar = DefaultVCCalendar
+    public let calendar: Calendar
+    public let locale: Locale
+    public let startDate: Date
+    public let endDate: Date
+    
+    public init(calendar: Calendar, locale: Locale, startDate: Date, endDate: Date) {
+        self.calendar = calendar
+        self.locale = locale
+        self.startDate = startDate
+        self.endDate = endDate
+    }
+    
+    public init(yearsBetweenNow: Int = 10) {
+        let now = Date()
+        let calendar = Calendar.current
+        self.calendar = calendar
+        self.locale = Locale.current
+        self.startDate = calendar.date(byAdding: .year, value: -(yearsBetweenNow / 2), to: now)!
+        self.endDate = calendar.date(byAdding: .year, value: yearsBetweenNow / 2, to: now)!
+    }
+    
+    open func createCalendars() throws(VCError) -> [DefaultVCCalendar] {
+        var calendars: [DefaultVCCalendar] = []
+        var currentDate = startDate
+        while currentDate <= endDate {
+            calendars.append(try createCalendar(at: currentDate))
+            currentDate = calendar.date(byAdding: .month, value: 1, to: currentDate)!
+        }
+        return calendars
+    }
+    
+    open func createCalendar(at date: Date) throws(VCError) -> DefaultVCCalendar {
+        let calendar = try self.create(at: date)
+        let month = DefaultVCMonth(calendar: self.calendar, locale: locale, date: calendar.0)
+        let days: [DefaultVCDay] = try self.createEmptyDate(at: date)
+            .map { DefaultVCDay(calendar: self.calendar, locale: locale, date: $0, isPrevMonthDay: true)} + calendar.1
+            .map { DefaultVCDay(calendar: self.calendar, locale: locale, date: $0, isPrevMonthDay: false)}
+        return DefaultVCCalendar(month: month, days: days)
+    }
+}
+
