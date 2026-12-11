@@ -13,6 +13,7 @@ open class VCalendar: UICollectionViewController {
     private var yearview: VCYearView!
     public private(set) var loadingView: VCLoadingView!
     public var delegateForCell: CellConfigureDelegate?
+    public var delegateForScroll: VCalendarDelegate?
     
     public typealias ViewModel = any VCViewModel
     open var viewModel: ViewModel
@@ -210,8 +211,10 @@ extension VCalendar {
     }
 }
 
+// Scroll Delegates
 extension VCalendar {
     open override func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        monthAndYearOnCurrentScreen()
         let y = scrollView.contentOffset.y
         // move yearView
         guard y < 0, !isResetScroll else { return }
@@ -225,7 +228,21 @@ extension VCalendar {
             isResetScroll = false
         }
     }
+    
+    /// send month and year datas to VCalendarDelegate
+    private func monthAndYearOnCurrentScreen() {
+        let centerPoint = CGPoint(x: collectionView.bounds.midX, y: collectionView.bounds.midY)
+
+        guard let indexPath = collectionView.indexPathForItem(at: centerPoint) else { return }
+        
+        let date = viewModel.calendars[indexPath.section].month.date
+        
+        guard let year = date.year, let month = date.month else { return }
+        
+        delegateForScroll?.monthAndYearOnScreen(year: year, month: month)
+    }
 }
+
 #endif
 
 #if DEBUG
@@ -238,7 +255,9 @@ struct CalendarVCRepresentable: UIViewControllerRepresentable {
         let manager = DefaultVCCalendarManager()
         let viewmodel = DefaultVCViewModel(calendarManager: manager)
         try? viewmodel.initialize()
-        return VCalendar(viewModel: viewmodel)
+        let vc = VCalendar(viewModel: viewmodel)
+        vc.delegateForScroll = self
+        return vc
     }
     
     func updateUIViewController(_ uiViewController: UIViewControllerType, context: Context) {
@@ -248,6 +267,12 @@ struct CalendarVCRepresentable: UIViewControllerRepresentable {
                 monthPresent = false
             }
         }
+    }
+}
+
+extension CalendarVCRepresentable: VCalendarDelegate {
+    func monthAndYearOnScreen(year: Int, month: Int) {
+        print(year, month)
     }
 }
 
