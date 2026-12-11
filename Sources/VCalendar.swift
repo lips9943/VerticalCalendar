@@ -240,9 +240,7 @@ extension VCalendar {
         
         let date = viewModel.calendars[indexPath.section].month.date
         
-        guard let year = date.year, let month = date.month else { return }
-        
-        delegateForScroll?.monthAndYearOnScreen(year: year, month: month)
+        delegateForScroll?.dateOnScreen(date)
     }
 }
 
@@ -274,8 +272,8 @@ struct CalendarVCRepresentable: UIViewControllerRepresentable {
 }
 
 extension CalendarVCRepresentable: VCalendarDelegate {
-    func monthAndYearOnScreen(year: Int, month: Int) {
-        print(year, month)
+    func dateOnScreen(_ date: Date) {
+        print(date)
     }
 }
 

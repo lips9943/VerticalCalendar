@@ -4,7 +4,8 @@
 //
 //  Created by 고혁준 on 12/11/26.
 //
+import Foundation
 
 public protocol VCalendarDelegate {
-    func monthAndYearOnScreen(year: Int, month: Int)
+    func dateOnScreen(_ date: Date)
 }
