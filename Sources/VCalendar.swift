@@ -77,9 +77,12 @@ extension VCalendar {
     }
     
     open override func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
-        guard let view = collectionView.dequeueReusableSupplementaryView(ofKind: kind,
-                                                                         withReuseIdentifier: VCMonthReusableView.identifier,
-                                                                         for: indexPath) as? VCMonthReusableView else { return UICollectionReusableView() }
+        guard let view = collectionView.dequeueReusableSupplementaryView(
+            ofKind: kind,
+            withReuseIdentifier: VCMonthReusableView.identifier,
+            for: indexPath) as? VCMonthReusableView
+        else { return UICollectionReusableView() }
+        
         let month = viewModel.calendars[indexPath.section].month
         view.update(with: month)
         return view
