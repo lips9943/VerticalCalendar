@@ -13,6 +13,7 @@ open class VCalendar: UICollectionViewController {
     private var yearview: VCYearView!
     public private(set) var loadingView: VCLoadingView!
     public var delegateForCell: CellConfigureDelegate?
+    public var delegateForScroll: VCalendarDelegate?
     
     public typealias ViewModel = any VCViewModel
     open var viewModel: ViewModel
@@ -76,9 +77,12 @@ extension VCalendar {
     }
     
     open override func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
-        guard let view = collectionView.dequeueReusableSupplementaryView(ofKind: kind,
-                                                                         withReuseIdentifier: VCMonthReusableView.identifier,
-                                                                         for: indexPath) as? VCMonthReusableView else { return UICollectionReusableView() }
+        guard let view = collectionView.dequeueReusableSupplementaryView(
+            ofKind: kind,
+            withReuseIdentifier: VCMonthReusableView.identifier,
+            for: indexPath) as? VCMonthReusableView
+        else { return UICollectionReusableView() }
+        
         let month = viewModel.calendars[indexPath.section].month
         view.update(with: month)
         return view
@@ -156,19 +160,20 @@ extension VCalendar: VCMonthSelectionViewControllerDelegate {
         cellType: VCMonthSelectionCell.Type = VCMonthSelectionCell.self,
         completion: (() -> Void)? = nil
     ) {
-        let visibleIndexes = self.collectionView.indexPathsForVisibleItems
-        guard !visibleIndexes.isEmpty else { return }
-        let index: Int = visibleIndexes.count / 2
-        let visibleIndexPath = visibleIndexes[index]
-        let monthDate = viewModel.calendars[visibleIndexPath.section].month.date
+        let center = CGPoint(
+            x: self.collectionView.bounds.midX,
+            y: self.collectionView.bounds.midY
+        )
+        
+        guard let indexPath = self.collectionView.indexPathForItem(at: center) else { return }
+        let monthDate = viewModel.calendars[indexPath.section].month.date
         let vc = VCMonthSelectionViewController(viewModel: viewModel, nearDate: monthDate)
         vc.delegate = self
         vc.collectionView.register(cellType, forCellWithReuseIdentifier: cellType.identifier)
-        let nvc = UINavigationController(rootViewController: vc)
-        nvc.hero.isEnabled = true
-        nvc.hero.modalAnimationType = .fade
-        nvc.modalPresentationStyle = .overFullScreen
-        self.present(nvc, animated: true, completion: completion)
+        vc.hero.isEnabled = true
+        vc.hero.modalAnimationType = .fade
+        vc.modalPresentationStyle = .overCurrentContext
+        self.present(vc, animated: true, completion: completion)
     }
 }
 
@@ -209,8 +214,10 @@ extension VCalendar {
     }
 }
 
+// Scroll Delegates
 extension VCalendar {
     open override func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        monthAndYearOnCurrentScreen()
         let y = scrollView.contentOffset.y
         // move yearView
         guard y < 0, !isResetScroll else { return }
@@ -224,7 +231,21 @@ extension VCalendar {
             isResetScroll = false
         }
     }
+    
+    /// send month and year datas to VCalendarDelegate
+    private func monthAndYearOnCurrentScreen() {
+        let centerPoint = CGPoint(x: collectionView.bounds.midX, y: collectionView.bounds.midY)
+
+        guard let indexPath = collectionView.indexPathForItem(at: centerPoint) else { return }
+        
+        let date = viewModel.calendars[indexPath.section].month.date
+        
+        guard let year = date.year, let month = date.month else { return }
+        
+        delegateForScroll?.monthAndYearOnScreen(year: year, month: month)
+    }
 }
+
 #endif
 
 #if DEBUG
@@ -237,7 +258,9 @@ struct CalendarVCRepresentable: UIViewControllerRepresentable {
         let manager = DefaultVCCalendarManager()
         let viewmodel = DefaultVCViewModel(calendarManager: manager)
         try? viewmodel.initialize()
-        return VCalendar(viewModel: viewmodel)
+        let vc = VCalendar(viewModel: viewmodel)
+        vc.delegateForScroll = self
+        return vc
     }
     
     func updateUIViewController(_ uiViewController: UIViewControllerType, context: Context) {
@@ -247,6 +270,12 @@ struct CalendarVCRepresentable: UIViewControllerRepresentable {
                 monthPresent = false
             }
         }
+    }
+}
+
+extension CalendarVCRepresentable: VCalendarDelegate {
+    func monthAndYearOnScreen(year: Int, month: Int) {
+        print(year, month)
     }
 }
 

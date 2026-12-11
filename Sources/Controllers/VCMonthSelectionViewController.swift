@@ -131,8 +131,10 @@ extension VCMonthSelectionViewController {
         let willCell = collectionView.cellForItem(at: indexPath) as? VCMonthSelectionCell
         if let heroIndexPath, indexPath != heroIndexPath {
             let cell = collectionView.cellForItem(at: heroIndexPath)
+            cell?.hero.isEnabled = false
             cell?.hero.id = nil
             
+            willCell?.hero.isEnabled = true
             willCell?.hero.id = "calendar"
         }
         
